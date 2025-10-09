@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lotes Residenciales La Mora, Hidalgo | Agape Desarrollo Inmobiliario</title>
+    <style>
+        :root {
+            --color-tierra: #8B7355;
+            --color-tierra-claro: #D2B48C;
+            --color-verde-oliva: #6B8E23;
+            --color-dorado: #B8860B;
+            --color-blanco: #FFFFFF;
+            --color-negro: #333333;
+            --color-gris: #F5F5F5;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        body {
+            color: var(--color-negro);
+            line-height: 1.6;
+        }
+        
+        /* Header */
+        header {
+            background-color: var(--color-blanco);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--color-tierra);
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-left: 30px;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--color-negro);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: var(--color-dorado);
+        }
+        
+        .btn-whatsapp {
+            background-color: #25D366;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .btn-whatsapp:hover {
+            background-color: #128C7E;
+            transform: translateY(-2px);
+        }
+        
+        .btn-whatsapp i {
+            margin-right: 8px;
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1544984243-ec57ea16fe25?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: var(--color-blanco);
+            padding-top: 80px;
+        }
+        
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+            animation: fadeIn 1.5s;
+        }
+        
+        .hero p {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            animation: fadeIn 2s;
+        }
+        
+        .btn-primary {
+            background-color: var(--color-dorado);
+            color: var(--color-blanco);
+            padding: 15px 40px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: inline-block;
+            transition: all 0.3s;
+            animation: fadeIn 2.5s;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--color-tierra);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        /* Secciones */
+        section {
+            padding: 100px 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--color-tierra);
+            margin-bottom: 15px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .section-title h2:after {
+            content: '';
+            position: absolute;
+            width: 70px;
+            height: 3px;
+            background-color: var(--color-dorado);
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        /* Por qué invertir */
+        .why-invest {
+            background-color: var(--color-gris);
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .feature-card {
+            background-color: var(--color-blanco);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .feature-icon {
+            font-size: 40px;
+            color: var(--color-dorado);
+            margin-bottom: 20px;
+        }
+        
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--color-tierra);
+        }
+        
+        /* Visión y Proyección */
+        .vision {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .vision-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+        }
+        
+        .vision-text h3 {
+            font-size: 2rem;
+            color: var(--color-tierra);
+            margin-bottom: 20px;
+        }
+        
+        .vision-image {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .vision-image img {
+            width: 100%;
+            height: auto;
+            transition: transform 0.5s;
+        }
+        
+        .vision-image:hover img {
+            transform: scale(1.05);
+        }
+        
+        /* Seguridad y Confianza */
+        .security {
+            background-color: var(--color-gris);
+        }
+        
+        .security-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .security-item {
+            background-color: var(--color-blanco);
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .security-icon {
+            font-size: 40px;
+            color: var(--color-verde-oliva);
+            margin-bottom: 20px;
+        }
+        
+        /* Planes de Compra */
+        .plans {
+            text-align: center;
+        }
+        
+        .plan-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+        
+        .plan-card {
+            background-color: var(--color-blanco);
+            border-radius: 10px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .plan-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background-color: var(--color-dorado);
+        }
+        
+        .plan-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        
+        .plan-card.featured {
+            border: 2px solid var(--color-dorado);
+            transform: scale(1.05);
+        }
+        
+        .plan-card.featured:hover {
+            transform: scale(1.05) translateY(-10px);
+        }
+        
+        .plan-name {
+            font-size: 1.5rem;
+            color: var(--color-tierra);
+            margin-bottom: 15px;
+        }
+        
+        .plan-price {
+            font-size: 2.5rem;
+            color: var(--color-dorado);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        
+        .plan-features {
+            list-style: none;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+        
+        .plan-features li {
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .plan-features li:before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--color-verde-oliva);
+            font-weight: bold;
+        }
+        
+        /* Galería */
+        .gallery {
+            background-color: var(--color-gris);
+        }
+        
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .gallery-item {
+            border-radius: 10px;
+            overflow: hidden;
+            height: 250px;
+            position: relative;
+        }
+        
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+        
+        /* Contacto y Ubicación */
+        .contact-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+        }
+        
+        .contact-form {
+            background-color: var(--color-gris);
+            padding: 40px;
+            border-radius: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .map-container {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .map-container iframe {
+            width: 100%;
+            height: 100%;
+            min-height: 400px;
+            border: none;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--color-tierra);
+            color: var(--color-blanco);
+            padding: 60px 0 30px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-column h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .footer-column h3:after {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 2px;
+            background-color: var(--color-dorado);
+            bottom: 0;
+            left: 0;
+        }
+        
+        .footer-links {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-links a {
+            color: var(--color-blanco);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: var(--color-dorado);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        /* WhatsApp flotante */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #25D366;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transition: all 0.3s;
+            animation: pulse 2s infinite;
+        }
+        
+        .whatsapp-float:hover {
+            background-color: #128C7E;
+            transform: scale(1.1);
+        }
+        
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .vision-content,
+            .contact-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero p {
+                font-size: 1.2rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+            }
+            
+            .nav-links {
+                margin-top: 20px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .nav-links li {
+                margin: 0 10px 10px;
+            }
+            
+            .hero {
+                padding-top: 120px;
+                height: auto;
+                min-height: 100vh;
+            }
+            
+            section {
+                padding: 60px 0;
+            }
+            
+            .plan-card.featured {
+                transform: scale(1);
+            }
+            
+            .plan-card.featured:hover {
+                transform: translateY(-10px);
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <div class="logo">AGAPE DESARROLLO INMOBILIARIO</div>
+                <ul class="nav-links">
+                    <li><a href="#inicio">Inicio</a></li>
+                    <li><a href="#vision">Visión</a></li>
+                    <li><a href="#seguridad">Seguridad</a></li>
+                    <li><a href="#planes">Planes</a></li>
+                    <li><a href="#galeria">Galería</a></li>
+                    <li><a href="#contacto">Contacto</a></li>
+                </ul>
+                <a href="https://wa.me/message/YL6LNY36WOSEF1" class="btn-whatsapp">
+                    <i class="fab fa-whatsapp"></i> WhatsApp
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="inicio">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Tu tierra, tu historia, tu legado.</h1>
+                <p>No estás comprando tierra. Estás comprando el lugar donde crecerá tu historia.</p>
+                <a href="https://wa.me/message/YL6LNY36WOSEF1" class="btn-primary">Agenda tu visita hoy</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Por qué invertir -->
+    <section class="why-invest">
+        <div class="container">
+            <div class="section-title">
+                <h2>¿Por qué invertir ahora?</h2>
+                <p>Una compra inteligente se hace en el momento correcto, y ese momento es hoy.</p>
+            </div>
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Plusvalía Garantizada</h3>
+                    <p>Ubicación estratégica en zona de crecimiento urbano con proyección de revalorización del 15% anual.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <h3>Legado Familiar</h3>
+                    <p>Espacios diseñados para crear memorias: el patio donde tus hijos aprenderán a andar en bicicleta.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Inversión Segura</h3>
+                    <p>Proceso de titulación en curso con respaldo legal y documentación completa.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Visión y Proyección -->
+    <section class="vision" id="vision">
+        <div class="container">
+            <div class="section-title">
+                <h2>Visión y Proyección</h2>
+                <p>Hoy es campo, mañana será ciudad.</p>
+            </div>
+            <div class="vision-content">
+                <div class="vision-text">
+                    <h3>El crecimiento que viene</h3>
+                    <p>Ubicados estratégicamente en La Mora, Hidalgo, nuestros lotes se encuentran en el corredor de desarrollo urbano más importante de la región. Con proyectos de infraestructura ya aprobados y el crecimiento orgánico de la zona, la plusvalía está garantizada.</p>
+                    <p>Mira en Google Earth cómo zonas similares se transformaron de campo a desarrollos urbanos completos en solo 3-5 años. Esta es la misma trayectoria que seguirá nuestro proyecto.</p>
+                    <a href="https://maps.app.goo.gl/x6iCaE3Fzgf7bcfs5?g_st=aw" class="btn-primary" target="_blank">Ver Ubicación en Maps</a>
+                </div>
+                <div class="vision-image">
+                    <img src="https://images.unsplash.com/photo-1582407947304-fd86f028f716?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Proyección de desarrollo urbano">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seguridad y Confianza -->
+    <section class="security" id="seguridad">
+        <div class="container">
+            <div class="section-title">
+                <h2>Seguridad y Confianza</h2>
+                <p>Tu inversión respaldada por procesos legales transparentes</p>
+            </div>
+            <div class="security-content">
+                <div class="security-item">
+                    <div class="security-icon">
+                        <i class="fas fa-file-contract"></i>
+                    </div>
+                    <h3>Título de Propiedad</h3>
+                    <p>Proceso de titulación en curso con entrega de escritura al finalizar el pago total.</p>
+                </div>
+                <div class="security-item">
+                    <div class="security-icon">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <h3>Servicios Básicos</h3>
+                    <p>Acceso garantizado a agua potable, electricidad y drenaje con factibilidad aprobada.</p>
+                </div>
+                <div class="security-item">
+                    <div class="security-icon">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <h3>Respaldo Legal</h3>
+                    <p>Carpeta documental completa disponible para revisión con tu notario de confianza.</p>
+                </div>
+            </div>
+            
+            <!-- Testimonios -->
+            <div class="section-title" style="margin-top: 80px;">
+                <h2>Testimonios</h2>
+                <p>Lo que dicen nuestros primeros inversionistas</p>
+            </div>
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h3>Familia Rodríguez</h3>
+                    <p>"Después de años rentando, por fin tendremos nuestro espacio propio. Nuestros hijos podrán crecer con un jardín y la seguridad de tener un patrimonio."</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <h3>Carlos Méndez</h3>
+                    <p>"Como inversionista, busco activos con potencial de crecimiento. La proyección de esta zona y las facilidades de pago hicieron que no lo pensara dos veces."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Planes de Compra -->
+    <section class="plans" id="planes">
+        <div class="container">
+            <div class="section-title">
+                <h2>Planes de Compra</h2>
+                <p>Este terreno no es para cualquiera, es para quienes deciden construir su futuro</p>
+            </div>
+            <div class="plan-cards">
+                <div class="plan-card">
+                    <h3 class="plan-name">Pago Total</h3>
+                    <div class="plan-price">10% OFF</div>
+                    <ul class="plan-features">
+                        <li>Descuento inmediato del 10%</li>
+                        <li>Escrituración inmediata</li>
+                        <li>Proceso legal acelerado</li>
+                        <li>Sin intereses adicionales</li>
+                        <li>Reserva prioritaria de lote</li>
+                    </ul>
+                    <a href="https://wa.me/message/YL6LNY36WOSEF1?text=Me%20interesa%20el%20plan%20de%20Pago%20Total" class="btn-primary">Me interesa este plan</a>
+                </div>
+                <div class="plan-card featured">
+                    <h3 class="plan-name">Financiamiento Interno</h3>
+                    <div class="plan-price">20% Enganche</div>
+                    <ul class="plan-features">
+                        <li>Enganche del 20%</li>
+                        <li>Saldo a 24-36 meses</li>
+                        <li>Tasa preferencial</li>
+                        <li>Sin buró de crédito</li>
+                        <li>Escritura al 50% de pagos</li>
+                        <li>Pago anticipado sin penalización</li>
+                    </ul>
+                    <a href="https://wa.me/message/YL6LNY36WOSEF1?text=Me%20interesa%20el%20plan%20de%20Financiamiento%20Interno" class="btn-primary">Me interesa este plan</a>
+                </div>
+                <div class="plan-card">
+                    <h3 class="plan-name">Plan Fraccionado</h3>
+                    <div class="plan-price">12-24 Meses</div>
+                    <ul class="plan-features">
+                        <li>Reserva con 5%</li>
+                        <li>12 a 24 meses sin intereses</li>
+                        <li>Escritura al pago final</li>
+                        <li>Sin trámites bancarios</li>
+                        <li>Flexibilidad en pagos</li>
+                    </ul>
+                    <a href="https://wa.me/message/YL6LNY36WOSEF1?text=Me%20interesa%20el%20plan%20Fraccionado" class="btn-primary">Me interesa este plan</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Galería -->
+    <section class="gallery" id="galeria">
+        <div class="container">
+            <div class="section-title">
+                <h2>Galería</h2>
+                <p>Ven, pisa el terreno. Siente el polvo.</p>
+            </div>
+            <div class="gallery-grid">
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1544984243-ec57ea16fe25?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Terreno disponible">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1582407947304-fd86f028f716?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Vista aérea del desarrollo">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Familia en terreno">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1574362848149-11496d93a7c7?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Atardecer en el lote">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contacto y Ubicación -->
+    <section class="contact" id="contacto">
+        <div class="container">
+            <div class="section-title">
+                <h2>Contacto y Ubicación</h2>
+                <p>Estamos aquí para responder todas tus preguntas</p>
+            </div>
+            <div class="contact-content">
+                <div class="contact-form">
+                    <h3>Solicita información</h3>
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <label for="name">Nombre completo</label>
+                            <input type="text" id="name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Teléfono</label>
+                            <input type="tel" id="phone" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Correo electrónico</label>
+                            <input type="email" id="email" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Mensaje</label>
+                            <textarea id="message" class="form-control" rows="4" placeholder="¿Te interesa algún plan en particular?"></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary">Enviar información</button>
+                    </form>
+                </div>
+                <div class="map-container">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d119807.5740918317!2d-98.535434!3d20.10035!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85d05c07c5f4f3c1%3A0x7c0b1f8c5f4f3c1!2sLa%20Mora%2C%20Hidalgo%2C%20Mexico!5e0!3m2!1sen!2sus!4v1640000000000!5m2!1sen!2sus" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>AGAPE DESARROLLO INMOBILIARIO</h3>
+                    <p>Dedicados a la venta de lotes residenciales en La Mora, Hidalgo, enfocados en inversión segura y legado familiar.</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Enlaces rápidos</h3>
+                    <ul class="footer-links">
+                        <li><a href="#inicio">Inicio</a></li>
+                        <li><a href="#vision">Visión</a></li>
+                        <li><a href="#seguridad">Seguridad</a></li>
+                        <li><a href="#planes">Planes</a></li>
+                        <li><a href="#galeria">Galería</a></li>
+                        <li><a href="#contacto">Contacto</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Contacto</h3>
+                    <ul class="footer-links">
+                        <li><i class="fas fa-map-marker-alt"></i> La Mora, Hidalgo, México</li>
+                        <li><i class="fas fa-phone"></i> Tel: +52 123 456 7890</li>
+                        <li><i class="fab fa-whatsapp"></i> WhatsApp: +52 123 456 7890</li>
+                        <li><i class="fas fa-envelope"></i> Email: info@agapeinmobiliaria.com</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 Agape Desarrollo Inmobiliario. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- WhatsApp flotante -->
+    <a href="https://wa.me/message/YL6LNY36WOSEF1" class="whatsapp-float" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <script>
+        // Form submission
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+            const email = document.getElementById('email').value;
+            const message = document.getElementById('message').value;
+            
+            // Create WhatsApp message
+            const whatsappMessage = `Hola, me interesa obtener más información sobre los lotes residenciales.%0A%0A*Nombre:* ${name}%0A*Teléfono:* ${phone}%0A*Email:* ${email}%0A*Mensaje:* ${message}`;
+            
+            // Open WhatsApp
+            window.open(`https://wa.me/message/YL6LNY36WOSEF1?text=${whatsappMessage}`, '_blank');
+            
+            // Reset form
+            document.getElementById('contactForm').reset();
+            
+            // Show confirmation (you could replace this with a more elegant notification)
+            alert('¡Gracias! Serás redirigido a WhatsApp para completar tu solicitud.');
+        });
+        
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if(targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if(targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 100,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
