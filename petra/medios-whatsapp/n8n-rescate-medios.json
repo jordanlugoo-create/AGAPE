@@ -1,0 +1,492 @@
+{
+  "name": "PETRA · Rescate de medios WhatsApp → Drive",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "15 2 * * *"
+            }
+          ]
+        }
+      },
+      "name": "Cada noche 02:15",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "name": "Probar ahora",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- PETRA · Archivos de WhatsApp que aún no están en Drive\n-- Una fila por foto/video/PDF del dueño, todavía descargable (Meta guarda ~30 días)\n-- y sin registro 'subido' en medios_respaldo. Lo consume el flujo de n8n.\nwith m as (\n  select\n    msg.id                                   as mensaje_id,\n    l.id                                     as lead_id,\n    msg.creado,\n    msg.payload->0->>'type'                  as tipo,\n    msg.payload->0->(msg.payload->0->>'type') as media\n  from public.mensajes msg\n  join public.leads l on l.telefono = msg.telefono\n  where msg.rol = 'cliente'\n    and msg.payload->0->>'type' in ('image','video','document')\n    and msg.creado > now() - interval '30 days'\n)\nselect\n  m.mensaje_id,\n  m.lead_id,\n  'PET-' || m.lead_id                                  as pet,\n  m.tipo,\n  m.media->>'id'                                       as media_id,\n  m.media->>'mime_type'                                as mime_type,\n  m.media->>'filename'                                 as nombre_original,\n  m.media->>'caption'                                  as caption,\n  (m.creado + interval '30 days')::date                as vence,\n  'PET-' || m.lead_id || '_'\n    || to_char(m.creado at time zone 'America/Mexico_City', 'YYYY-MM-DD_HH24MI') || '_'\n    || case m.tipo when 'image' then 'foto' when 'video' then 'video' else 'doc' end || '_'\n    || m.mensaje_id || '.'\n    || case\n         when m.media->>'mime_type' like 'image/jpeg%' then 'jpg'\n         when m.media->>'mime_type' like 'image/png%'  then 'png'\n         when m.media->>'mime_type' like 'image/webp%' then 'webp'\n         when m.media->>'mime_type' like 'video/mp4%'  then 'mp4'\n         when m.media->>'mime_type' like 'video/3gpp%' then '3gp'\n         when m.media->>'mime_type' like 'application/pdf%' then 'pdf'\n         when m.media->>'mime_type' like '%wordprocessingml%' then 'docx'\n         when m.media->>'mime_type' like '%spreadsheetml%' then 'xlsx'\n         when m.media->>'filename' ~ '\\.[A-Za-z0-9]{2,5}$' then lower(substring(m.media->>'filename' from '\\.([A-Za-z0-9]{2,5})$'))\n         else 'bin'\n       end                                             as archivo\nfrom m\nleft join public.medios_respaldo r on r.media_id = m.media->>'id'\nwhere m.media->>'id' is not null\n  and (r.media_id is null or (r.estado = 'error' and r.intentos < 5))\norder by m.creado            -- los que vencen primero, primero\nlimit 60;\n",
+        "options": {}
+      },
+      "name": "Pendientes (Supabase)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        100
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "",
+          "name": "Supabase · Tierra capital"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "name": "Por archivo",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        440,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "=name contains '{{ $('Por archivo').item.json.pet }} ' and '1-b0I5vqf5tjz2xqDnNxeev9xbpOG__kt' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false",
+        "limit": 1,
+        "filter": {},
+        "options": {}
+      },
+      "name": "Buscar carpeta PET",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        660,
+        200
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "",
+          "name": "Google Drive · Jordan"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "name": "¿Existe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "name": "={{ $('Por archivo').item.json.pet }} · sin ubicación",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1-b0I5vqf5tjz2xqDnNxeev9xbpOG__kt"
+        },
+        "options": {}
+      },
+      "name": "Crear carpeta PET",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1100,
+        320
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "",
+          "name": "Google Drive · Jordan"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "folderId",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Carpeta lista",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1320,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://waba-v2.360dialog.io/{{ $('Por archivo').item.json.media_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "name": "360 · Pedir URL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "360dialog · D360-API-KEY"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url.replace('https://lookaside.fbsbx.com', 'https://waba-v2.360dialog.io') }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "name": "360 · Descargar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "360dialog · D360-API-KEY"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Por archivo').item.json.archivo }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Carpeta lista').item.json.folderId }}"
+        },
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "name": "Subir a Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1980,
+        200
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "",
+          "name": "Google Drive · Jordan"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into public.medios_respaldo (media_id,mensaje_id,lead_id,tipo,mime_type,archivo,drive_file_id,drive_url,estado,intentos,actualizado)\nvalues ($1,$2,$3,$4,$5,$6,$7,$8,'subido',1,now())\non conflict (media_id) do update set estado='subido', error=null, drive_file_id=excluded.drive_file_id, drive_url=excluded.drive_url, archivo=excluded.archivo, intentos=medios_respaldo.intentos+1, actualizado=now();",
+        "options": {
+          "queryReplacement": "={{ [$('Por archivo').item.json.media_id, $('Por archivo').item.json.mensaje_id, $('Por archivo').item.json.lead_id, $('Por archivo').item.json.tipo, $('Por archivo').item.json.mime_type, $('Por archivo').item.json.archivo, $json.id, 'https://drive.google.com/file/d/' + $json.id + '/view'] }}"
+        }
+      },
+      "name": "Marcar subido",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        2200,
+        100
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "",
+          "name": "Supabase · Tierra capital"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into public.medios_respaldo (media_id,mensaje_id,lead_id,tipo,mime_type,archivo,estado,error,intentos,actualizado)\nvalues ($1,$2,$3,$4,$5,$6,'error',$7,1,now())\non conflict (media_id) do update set estado='error', error=excluded.error, intentos=medios_respaldo.intentos+1, actualizado=now();",
+        "options": {
+          "queryReplacement": "={{ [$('Por archivo').item.json.media_id, $('Por archivo').item.json.mensaje_id, $('Por archivo').item.json.lead_id, $('Por archivo').item.json.tipo, $('Por archivo').item.json.mime_type, $('Por archivo').item.json.archivo, String($json.error?.message || $json.error || 'error desconocido').slice(0,500)] }}"
+        }
+      },
+      "name": "Marcar error",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        2200,
+        360
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "",
+          "name": "Supabase · Tierra capital"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Cada noche 02:15": {
+      "main": [
+        [
+          {
+            "node": "Pendientes (Supabase)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Probar ahora": {
+      "main": [
+        [
+          {
+            "node": "Pendientes (Supabase)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pendientes (Supabase)": {
+      "main": [
+        [
+          {
+            "node": "Por archivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Por archivo": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Buscar carpeta PET",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar carpeta PET": {
+      "main": [
+        [
+          {
+            "node": "¿Existe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Existe?": {
+      "main": [
+        [
+          {
+            "node": "Carpeta lista",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crear carpeta PET",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear carpeta PET": {
+      "main": [
+        [
+          {
+            "node": "Carpeta lista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Carpeta lista": {
+      "main": [
+        [
+          {
+            "node": "360 · Pedir URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "360 · Pedir URL": {
+      "main": [
+        [
+          {
+            "node": "360 · Descargar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "360 · Descargar": {
+      "main": [
+        [
+          {
+            "node": "Subir a Drive",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subir a Drive": {
+      "main": [
+        [
+          {
+            "node": "Marcar subido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar subido": {
+      "main": [
+        [
+          {
+            "node": "Por archivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar error": {
+      "main": [
+        [
+          {
+            "node": "Por archivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Mexico_City"
+  },
+  "pinData": {}
+}
